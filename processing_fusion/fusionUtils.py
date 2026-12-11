@@ -45,34 +45,71 @@ def fusionDirectory():
     filePath = ProcessingConfig.getSetting(FUSION_DIRECTORY)
     return filePath if filePath is not None else 'C:/FUSION'  # ugly workaround to use in standalone scripts
     
-
-
 def execute(commands, feedback=None):
     if feedback is None:
         feedback = QgsProcessingFeedback()
 
-    fused_command = ' '.join([str(c) for c in commands])
-    QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.MessageLevel.Info)
-    feedback.pushInfo('FUSION command:')
+    fused_command = " ".join([str(c) for c in commands])
+
+    QgsMessageLog.logMessage(
+        fused_command, "Processing", Qgis.MessageLevel.Info
+    )
+
+    feedback.pushInfo("FUSION command:")
     feedback.pushCommandInfo(fused_command)
-    feedback.pushInfo('FUSION command output:')
+    feedback.pushInfo("FUSION command output:")
 
     loglines = []
-    with subprocess.Popen(fused_command,
-                          shell=True,
-                          stdout=subprocess.PIPE,
-                          stdin=subprocess.DEVNULL,
-                          stderr=subprocess.STDOUT,
-                          universal_newlines=True) as proc:
-        try:
-            for line in iter(proc.stdout.readline, ''):
-                feedback.pushConsoleInfo(line)
-                loglines.append(line)
-        except:
-            pass
+
+    # B603 reviewed: execute the configured FUSION executable
+    # directly, without invoking a command shell.
+    with subprocess.Popen(  # nosec B603
+        fused_command,
+        shell=False,
+        stdout=subprocess.PIPE,
+        stdin=subprocess.DEVNULL,
+        stderr=subprocess.STDOUT,
+        universal_newlines=True,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    ) as proc:
+
+        for line in iter(proc.stdout.readline, ""):
+            feedback.pushConsoleInfo(line)
+            loglines.append(line)
 
     if ProcessingConfig.getSetting(FUSION_VERBOSE):
-        QgsMessageLog.logMessage('\n'.join(loglines), 'Processing', Qgis.MessageLevel.Info)
+        QgsMessageLog.logMessage(
+            "\n".join(loglines),
+            "Processing",
+            Qgis.MessageLevel.Info,
+        )
+
+# def execute(commands, feedback=None):
+#     if feedback is None:
+#         feedback = QgsProcessingFeedback()
+
+#     fused_command = ' '.join([str(c) for c in commands])
+#     QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.MessageLevel.Info)
+#     feedback.pushInfo('FUSION command:')
+#     feedback.pushCommandInfo(fused_command)
+#     feedback.pushInfo('FUSION command output:')
+
+#     loglines = []
+#     with subprocess.Popen(fused_command,
+#                           shell=True,
+#                           stdout=subprocess.PIPE,
+#                           stdin=subprocess.DEVNULL,
+#                           stderr=subprocess.STDOUT,
+#                           universal_newlines=True) as proc:
+#         try:
+#             for line in iter(proc.stdout.readline, ''):
+#                 feedback.pushConsoleInfo(line)
+#                 loglines.append(line)
+#         except:
+#             pass
+
+#     if ProcessingConfig.getSetting(FUSION_VERBOSE):
+#         QgsMessageLog.logMessage('\n'.join(loglines), 'Processing', Qgis.MessageLevel.Info)
 
 
 def layersToFile(fileName, alg, parameters, parameter, context, quote=True):
