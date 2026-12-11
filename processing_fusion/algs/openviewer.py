@@ -38,6 +38,7 @@ import subprocess
 
 from processing_fusion.fusionAlgorithm import FusionAlgorithm
 from processing_fusion import fusionUtils
+from pathlib import Path
 
 class OpenViewer(FusionAlgorithm):
 
@@ -67,7 +68,16 @@ class OpenViewer(FusionAlgorithm):
         pass 
         
     def processAlgorithm(self, parameters, context, feedback):
-        f = '"' + os.path.join(fusionUtils.fusionDirectory(), 'pdq.exe') + '"'
-        subprocess.Popen(f)
+        # f = '"' + os.path.join(fusionUtils.fusionDirectory(), 'pdq.exe') + '"'
+        # subprocess.Popen(f)
+
+        exe = (
+        Path(fusionUtils.fusionDirectory()) / "pdq.exe"
+        ).resolve(strict=True)
+
+        # B603 reviewed: fixed executable name from the
+        # configured FUSION installation directory, no shell.
+        subprocess.Popen([str(exe)], shell=False)  # nosec B603
+
         return {}
         
