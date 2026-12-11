@@ -50,5 +50,5 @@ As from version 3.x the fusion tools can also be accessed and used via the proce
 
 Contributors
 ------------
-QGISSweden (http://www.qgis.se/) provided funding to finilize the porting of this plugin into QGIS3.
+QGISSweden (http://www.qgis.se/) provided funding to finilize the porting of this plugin into QGIS3 and 4.
 
